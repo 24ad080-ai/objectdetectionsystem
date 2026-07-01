@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VisionAI — Object Detection</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- ── NAVBAR ───────────────────────────────────────────────────── -->
+<nav class="navbar">
+  <div class="nav-brand">
+    <span class="brand-icon">◈</span>
+    <span class="brand-name">VisionAI</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#" class="nav-link active" data-tab="home">Home</a></li>
+    <li><a href="#" class="nav-link" data-tab="image">Image Detection</a></li>
+    <li><a href="#" class="nav-link" data-tab="webcam">Webcam</a></li>
+    <li><a href="#" class="nav-link" data-tab="video">Video</a></li>
+    <li><a href="#" class="nav-link" data-tab="history">History</a></li>
+  </ul>
+  <button class="nav-toggle" aria-label="Toggle menu">☰</button>
+</nav>
+
+<!-- ── HOME TAB ─────────────────────────────────────────────────── -->
+<section class="tab-content active" id="tab-home">
+  <div class="hero">
+    <div class="hero-bg-grid"></div>
+    <div class="hero-content">
+      <div class="hero-badge">YOLOv8 Powered</div>
+      <h1 class="hero-title">See Everything.<br><em>Instantly.</em></h1>
+      <p class="hero-sub">Real-time object detection for images, video&nbsp;&amp;&nbsp;webcam feeds — powered by state-of-the-art YOLOv8 neural networks.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" onclick="switchTab('image')">
+          <span class="btn-icon">⬆</span> Detect in Image
+        </button>
+        <button class="btn btn-outline" onclick="switchTab('webcam')">
+          <span class="btn-icon">◉</span> Live Webcam
+        </button>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-demo-box">
+        <div class="demo-scanline"></div>
+        <div class="demo-box b1"><span>person</span><em>98%</em></div>
+        <div class="demo-box b2"><span>car</span><em>94%</em></div>
+        <div class="demo-box b3"><span>dog</span><em>87%</em></div>
+        <div class="demo-crosshair"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="features-grid">
+    <div class="feature-card" onclick="switchTab('image')">
+      <div class="fc-icon">🖼</div>
+      <h3>Image Detection</h3>
+      <p>Upload any image and detect objects instantly with bounding boxes and confidence scores.</p>
+    </div>
+    <div class="feature-card" onclick="switchTab('webcam')">
+      <div class="fc-icon">📷</div>
+      <h3>Webcam Detection</h3>
+      <p>Stream your webcam and detect objects live in real-time with low latency processing.</p>
+    </div>
+    <div class="feature-card" onclick="switchTab('video')">
+      <div class="fc-icon">🎞</div>
+      <h3>Video Processing</h3>
+      <p>Upload a video file and receive a fully annotated output you can download.</p>
+    </div>
+    <div class="feature-card" onclick="switchTab('history')">
+      <div class="fc-icon">🗂</div>
+      <h3>Detection History</h3>
+      <p>Browse past detections, models used, and objects found across all sessions.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── IMAGE TAB ─────────────────────────────────────────────────── -->
+<section class="tab-content" id="tab-image">
+  <div class="page-header">
+    <h2>Image Detection</h2>
+    <p>Upload an image — YOLO will annotate every detected object.</p>
+  </div>
+
+  <div class="controls-bar">
+    <div class="control-group">
+      <label>Model</label>
+      <select id="img-model" class="select-input">
+        <option value="yolov8n">YOLOv8n — Nano (fastest)</option>
+        <option value="yolov8s">YOLOv8s — Small (balanced)</option>
+        <option value="yolov8m">YOLOv8m — Medium</option>
+      </select>
+    </div>
+    <div class="control-group">
+      <label>Confidence <span id="img-conf-val">50%</span></label>
+      <input type="range" id="img-confidence" min="1" max="99" value="50" class="slider"
+             oninput="document.getElementById('img-conf-val').textContent = this.value + '%'">
+    </div>
+  </div>
+
+  <div class="upload-zone" id="img-drop-zone">
+    <input type="file" id="img-file-input" accept="image/*" hidden>
+    <div class="upload-icon">⬆</div>
+    <p class="upload-label">Drag & drop an image or <button class="btn-link" onclick="document.getElementById('img-file-input').click()">browse</button></p>
+    <p class="upload-hint">PNG, JPG, WEBP — up to 50 MB</p>
+  </div>
+
+  <div id="img-preview-wrap" class="preview-wrap hidden">
+    <div class="preview-panel">
+      <h4>Original</h4>
+      <img id="img-original" class="result-img" alt="Original"/>
+    </div>
+    <div class="preview-panel">
+      <h4>Detected</h4>
+      <img id="img-result" class="result-img" alt="Result"/>
+    </div>
+  </div>
+
+  <div id="img-detections" class="detections-list hidden"></div>
+
+  <div class="action-row hidden" id="img-actions">
+    <button class="btn btn-primary" id="img-detect-btn" onclick="runImageDetection()">
+      <span class="btn-icon">◈</span> Run Detection
+    </button>
+    <a class="btn btn-outline" id="img-download-btn" href="#" download>
+      ⬇ Download Result
+    </a>
+  </div>
+
+  <div class="loading-overlay hidden" id="img-loading">
+    <div class="spinner"></div>
+    <p>Running detection…</p>
+  </div>
+  <div class="error-box hidden" id="img-error"></div>
+</section>
+
+<!-- ── WEBCAM TAB ────────────────────────────────────────────────── -->
+<section class="tab-content" id="tab-webcam">
+  <div class="page-header">
+    <h2>Live Webcam Detection</h2>
+    <p>Stream your webcam for real-time object detection.</p>
+  </div>
+
+  <div class="controls-bar">
+    <div class="control-group">
+      <label>Model</label>
+      <select id="wc-model" class="select-input">
+        <option value="yolov8n">YOLOv8n — Nano (fastest)</option>
+        <option value="yolov8s">YOLOv8s — Small</option>
+      </select>
+    </div>
+    <div class="control-group">
+      <label>Confidence <span id="wc-conf-val">40%</span></label>
+      <input type="range" id="wc-confidence" min="1" max="99" value="40" class="slider"
+             oninput="document.getElementById('wc-conf-val').textContent = this.value + '%'">
+    </div>
+    <div class="control-group">
+      <label>FPS Cap</label>
+      <select id="wc-fps" class="select-input">
+        <option value="5">5 fps</option>
+        <option value="10" selected>10 fps</option>
+        <option value="15">15 fps</option>
+        <option value="20">20 fps</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="webcam-layout">
+    <div class="webcam-stage">
+      <!-- Raw webcam (hidden, used to grab frames) -->
+      <video id="wc-raw" autoplay muted playsinline class="hidden"></video>
+      <!-- Annotated canvas -->
+      <canvas id="wc-canvas" class="webcam-canvas"></canvas>
+      <div class="webcam-idle" id="wc-idle">
+        <div class="wc-idle-icon">◉</div>
+        <p>Click <strong>Start Webcam</strong> to begin</p>
+      </div>
+      <div class="webcam-badge" id="wc-fps-badge">— fps</div>
+    </div>
+
+    <div class="webcam-sidebar">
+      <div class="wc-stats">
+        <div class="stat-block">
+          <span id="wc-obj-count">0</span>
+          <label>Objects</label>
+        </div>
+        <div class="stat-block">
+          <span id="wc-frame-count">0</span>
+          <label>Frames</label>
+        </div>
+      </div>
+      <div id="wc-live-list" class="live-detections"></div>
+    </div>
+  </div>
+
+  <div class="action-row">
+    <button class="btn btn-primary" id="wc-start-btn" onclick="startWebcam()">◉ Start Webcam</button>
+    <button class="btn btn-danger hidden" id="wc-stop-btn" onclick="stopWebcam()">◻ Stop</button>
+  </div>
+
+  <div class="error-box hidden" id="wc-error"></div>
+</section>
+
+<!-- ── VIDEO TAB ─────────────────────────────────────────────────── -->
+<section class="tab-content" id="tab-video">
+  <div class="page-header">
+    <h2>Video Detection</h2>
+    <p>Upload a video file and receive a fully annotated output.</p>
+  </div>
+
+  <div class="controls-bar">
+    <div class="control-group">
+      <label>Model</label>
+      <select id="vid-model" class="select-input">
+        <option value="yolov8n">YOLOv8n — Nano (fastest)</option>
+        <option value="yolov8s">YOLOv8s — Small</option>
+      </select>
+    </div>
+    <div class="control-group">
+      <label>Confidence <span id="vid-conf-val">25%</span></label>
+      <input type="range" id="vid-confidence" min="1" max="99" value="25" class="slider"
+             oninput="document.getElementById('vid-conf-val').textContent = this.value + '%'">
+    </div>
+  </div>
+
+  <div class="upload-zone" id="vid-drop-zone">
+    <input type="file" id="vid-file-input" accept="video/*" hidden>
+    <div class="upload-icon">🎞</div>
+    <p class="upload-label">Drag & drop a video or <button class="btn-link" onclick="document.getElementById('vid-file-input').click()">browse</button></p>
+    <p class="upload-hint">MP4, AVI, MOV — up to 50 MB</p>
+  </div>
+
+  <div class="action-row hidden" id="vid-actions">
+    <button class="btn btn-primary" onclick="runVideoDetection()">◈ Process Video</button>
+  </div>
+
+  <div class="loading-overlay hidden" id="vid-loading">
+    <div class="spinner"></div>
+    <p id="vid-loading-msg">Processing video…</p>
+  </div>
+
+  <div id="vid-result" class="vid-result hidden">
+    <h4>Processing Complete</h4>
+    <div id="vid-summary" class="vid-summary"></div>
+    <a class="btn btn-primary" id="vid-download-btn" href="#" download>⬇ Download Annotated Video</a>
+  </div>
+
+  <div class="error-box hidden" id="vid-error"></div>
+</section>
+
+<!-- ── HISTORY TAB ───────────────────────────────────────────────── -->
+<section class="tab-content" id="tab-history">
+  <div class="page-header">
+    <h2>Detection History</h2>
+    <p>A log of your recent detection sessions.</p>
+    <button class="btn btn-danger-sm" onclick="clearHistory()">✕ Clear History</button>
+  </div>
+  <div id="history-list" class="history-list">
+    <p class="empty-state">No history yet. Run a detection first!</p>
+  </div>
+</section>
+
+<!-- ── HIDDEN CANVAS (image processing) ─────────────────────────── -->
+<canvas id="img-hidden-canvas" class="hidden"></canvas>
+
+<script src="/static/js/script.js"></script>
+</body>
+</html>

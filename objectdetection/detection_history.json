@@ -1,0 +1,81 @@
+[
+  {
+    "type": "video",
+    "timestamp": "2026-05-04T10:16:11.138092",
+    "model": "yolov8n",
+    "confidence_threshold": 0.25,
+    "frames_processed": 75,
+    "total_detections": 373,
+    "unique_objects": [
+      "tv",
+      "laptop",
+      "chair",
+      "person"
+    ],
+    "output_file": "detected_video_1777869944.mp4"
+  },
+  {
+    "type": "video",
+    "timestamp": "2026-05-04T10:15:18.904160",
+    "model": "yolov8n",
+    "confidence_threshold": 0.25,
+    "frames_processed": 75,
+    "total_detections": 373,
+    "unique_objects": [
+      "tv",
+      "laptop",
+      "chair",
+      "person"
+    ],
+    "output_file": "detected_video_1777869894.mp4"
+  },
+  {
+    "type": "image",
+    "timestamp": "2026-05-04T10:13:23.101393",
+    "model": "yolov8n",
+    "confidence_threshold": 0.5,
+    "object_count": 3,
+    "objects": [
+      "person",
+      "person",
+      "person"
+    ],
+    "output_file": "detected_1777869803.jpg"
+  },
+  {
+    "type": "image",
+    "timestamp": "2026-05-04T10:13:14.005229",
+    "model": "yolov8n",
+    "confidence_threshold": 0.5,
+    "object_count": 3,
+    "objects": [
+      "person",
+      "person",
+      "person"
+    ],
+    "output_file": "detected_1777869793.jpg"
+  },
+  {
+    "type": "image",
+    "timestamp": "2026-04-20T09:14:44.069719",
+    "model": "yolov8n",
+    "confidence_threshold": 0.5,
+    "object_count": 4,
+    "objects": [
+      "person",
+      "person",
+      "person",
+      "person"
+    ],
+    "output_file": "detected_1776656684.jpg"
+  },
+  {
+    "type": "image",
+    "timestamp": "2026-04-20T09:13:55.793636",
+    "model": "yolov8n",
+    "confidence_threshold": 0.5,
+    "object_count": 0,
+    "objects": [],
+    "output_file": "detected_1776656635.jpg"
+  }
+]
